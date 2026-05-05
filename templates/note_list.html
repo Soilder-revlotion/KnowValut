@@ -1,0 +1,874 @@
+{% extends "base.html" %}
+
+{% block title %}笔记列表 - KnowVault{% endblock %}
+
+{% block content %}
+<div class="flex max-w-7xl mx-auto animate-fade-in">
+    <!-- 左侧文件夹栏 -->
+    <aside class="w-56 flex-shrink-0 pt-12 pb-6 pr-6">
+        <div class="sticky top-24">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-medium text-gray-400 uppercase tracking-wider">文件夹</h2>
+                <button onclick="showCreateFolderModal()" class="w-6 h-6 flex items-center justify-center text-gray-400 hover:text-apple-dark hover:bg-gray-100 rounded-lg transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                </button>
+            </div>
+            <nav class="space-y-1" id="folderList">
+                <a href="/notes" class="folder-nav-item flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl transition-colors">
+                    <span>📚</span><span>全部笔记</span>
+                </a>
+            </nav>
+            <!-- 创建文件夹弹窗 -->
+            <div id="createFolderModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+                <div class="flex min-h-screen items-center justify-center p-4">
+                    <div class="fixed inset-0 bg-black/30 backdrop-blur-sm" onclick="hideCreateFolderModal()"></div>
+                    <div class="relative bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+                        <h3 class="text-lg font-semibold text-apple-dark mb-4">新建文件夹</h3>
+                        <input type="text" id="newFolderName" placeholder="文件夹名称" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-apple-dark/20 focus:border-apple-dark mb-4">
+                        <div class="flex justify-end gap-2">
+                            <button onclick="hideCreateFolderModal()" class="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">取消</button>
+                            <button onclick="createFolder()" class="px-4 py-2 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800">创建</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 右侧内容区 -->
+    <main class="flex-1 min-w-0 py-12 relative">
+    <div class="mb-6 flex items-center justify-between gap-4 flex-wrap">
+        <div class="min-w-0">
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-semibold text-apple-dark" id="pageTitle">全部笔记</h1>
+                <a href="/notes?star=1" id="starFilterBtn" class="flex items-center gap-1 px-3 py-1 text-sm text-gray-400 hover:text-yellow-500 hover:bg-yellow-50 rounded-full transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                    我的收藏
+                </a>
+            </div>
+            <p class="text-sm text-gray-400 mt-1" id="searchHint"></p>
+        </div>
+        <div class="flex items-center gap-3">
+            <!-- 批量操作栏（默认隐藏，绝对定位不占空间） -->
+            <div id="batchActionBar" class="hidden absolute left-0 right-0 top-full mt-2 z-40 bg-white border border-gray-200/80 rounded-2xl shadow-xl p-4">
+                <div class="flex items-center justify-between gap-4">
+                    <span id="batchCount" class="text-sm font-medium text-apple-dark"></span>
+                    <div class="flex items-center gap-2">
+                        <button id="batchDeleteBtn" class="group flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-full bg-red-50 text-red-500 hover:bg-red-100 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <span>删除选中</span>
+                        </button>
+                        <button id="batchCancelBtn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            <span>取消</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button id="batchSelectBtn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>批量操作</span>
+            </button>
+            <!-- 搜索框 -->
+            <div class="relative w-full max-w-xs" id="listSearchWrapper">
+                <div class="flex items-center bg-white border border-gray-200/80 rounded-2xl shadow-sm hover:shadow-md hover:border-gray-300/80 transition-all duration-300 px-4 py-2.5">
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="listSearchInput" placeholder="搜索笔记..." class="w-full bg-transparent text-sm text-apple-dark placeholder-gray-400 outline-none" autocomplete="off">
+                </div>
+                <!-- 搜索历史下拉 -->
+                <div id="listSearchDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200/80 rounded-2xl shadow-xl overflow-hidden hidden z-50">
+                    <div id="listSearchHistory" class="hidden">
+                        <div class="px-4 pt-3 pb-1 text-xs font-medium text-gray-400 uppercase tracking-wider">搜索历史</div>
+                        <div id="listSearchHistoryList"></div>
+                    </div>
+                    <div id="listQuickActions" class="hidden">
+                        <div class="px-4 pt-3 pb-1 text-xs font-medium text-gray-400 uppercase tracking-wider">快捷操作</div>
+                        <div class="p-3">
+                            <button id="listClearSearch" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                <span>清除搜索</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 笔记列表容器 -->
+    <div id="notesList" class="space-y-4">
+        <div class="text-center py-20" id="emptyState">
+            <div class="w-20 h-20 mx-auto mb-5 bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl flex items-center justify-center shadow-sm empty-state-icon">
+                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+            </div>
+            <p class="text-gray-500 text-lg font-medium mb-2">还没有笔记</p>
+            <p class="text-gray-400 text-sm mb-6">创建你的第一条笔记，开始积累知识</p>
+            <a href="/notes/new" class="inline-flex items-center gap-2 px-6 py-3 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800 transition-all shadow-lg shadow-apple-dark/20">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                创建笔记
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 清理markdown标记，生成纯文本预览
+    function stripMarkdown(md) {
+        if (!md) return '';
+        return md
+            // 去掉代码块 ```lang ... ```
+            .replace(/```[\w]*\n?[\s\S]*?```/g, '[代码块] ')
+            // 去掉行内代码 `code`
+            .replace(/`([^`]+)`/g, '$1')
+            // 去掉粗体 **text**
+            .replace(/\*\*([^*]+)\*\*/g, '$1')
+            // 去掉斜体 *text*
+            .replace(/\*([^*]+)\*/g, '$1')
+            // 去掉标题标记 #
+            .replace(/^#{1,6}\s+/gm, '')
+            // 去掉链接标记 [text](url)
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            // 去掉多余空白
+            .replace(/\n+/g, ' ')
+            .trim();
+    }
+
+    // 安全高亮：先分割再转义
+    function highlightText(text, query) {
+        if (!query || !text) return escapeHtml(text);
+        const q = query.trim();
+        if (!q) return escapeHtml(text);
+        const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp('(' + escapedQ + ')', 'gi');
+        const parts = text.split(regex);
+        return parts.map((part, i) => {
+            if (i % 2 === 1) {
+                return '<mark class="kv-search-highlight">' + escapeHtml(part) + '</mark>';
+            }
+            return escapeHtml(part);
+        }).join('');
+    }
+
+    function formatRelativeTime(timestamp) {
+        const now = Date.now();
+        const diff = now - timestamp * 1000;
+        const minute = 60 * 1000;
+        const hour = 60 * minute;
+        const day = 24 * hour;
+        const week = 7 * day;
+        if (diff < minute) return '刚刚';
+        if (diff < hour) return Math.floor(diff / minute) + ' 分钟前';
+        if (diff < day) return Math.floor(diff / hour) + ' 小时前';
+        if (diff < week) return Math.floor(diff / day) + ' 天前';
+        return new Date(timestamp * 1000).toLocaleDateString('zh-CN');
+    }
+
+    async function loadNotes(query, tagFilter, starFilter) {
+        try {
+            let url = '/api/notes';
+            if (starFilter) url = '/api/notes?star=1';
+            else if (tagFilter) url = '/api/notes?tag=' + encodeURIComponent(tagFilter);
+            else if (query) url = '/api/notes?q=' + encodeURIComponent(query);
+            const res = await fetch(url);
+            const data = await res.json();
+            const listEl = document.getElementById('notesList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (!data.notes || data.notes.length === 0) {
+                // 根据场景显示不同的空状态
+                emptyState.style.display = 'block';
+                emptyState.style.opacity = '0';
+                if (data.star) {
+                    emptyState.innerHTML = `
+                        <div class="w-20 h-20 mx-auto mb-5 bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-2xl flex items-center justify-center shadow-sm">
+                            <svg class="w-10 h-10 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                        </div>
+                        <p class="text-gray-500 text-lg font-medium mb-1">还没有收藏任何笔记</p>
+                        <p class="text-gray-400 text-sm mb-5">给喜欢的笔记点个星标吧</p>
+                        <a href="/notes" class="inline-flex items-center gap-2 px-6 py-3 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800 transition-all shadow-lg shadow-apple-dark/20">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            浏览笔记
+                        </a>
+                    `;
+                } else if (data.query) {
+                    emptyState.innerHTML = `
+                        <div class="w-20 h-20 mx-auto mb-5 bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl flex items-center justify-center shadow-sm empty-state-icon">
+                            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 text-lg font-medium mb-1">没有找到包含「${escapeHtml(data.query)}」的笔记</p>
+                        <p class="text-gray-400 text-sm mb-5">换个关键词试试，或者创建一条新笔记</p>
+                        <button onclick="clearSearch()" class="inline-flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-600 text-sm font-medium rounded-full hover:bg-gray-50 hover:border-gray-300 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            清除搜索
+                        </button>
+                    `;
+                } else if (data.tag) {
+                    emptyState.innerHTML = `
+                        <div class="w-20 h-20 mx-auto mb-5 bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl flex items-center justify-center shadow-sm empty-state-icon">
+                            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 text-lg font-medium mb-1">没有标签为 #${escapeHtml(data.tag)} 的笔记</p>
+                        <p class="text-gray-400 text-sm mb-5">为这个标签创建第一条笔记吧</p>
+                        <a href="/notes/new" class="inline-flex items-center gap-2 px-6 py-3 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800 transition-all shadow-lg shadow-apple-dark/20">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            创建笔记
+                        </a>
+                    `;
+                } else {
+                    // 默认空状态
+                    emptyState.innerHTML = `
+                        <div class="w-20 h-20 mx-auto mb-5 bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl flex items-center justify-center shadow-sm empty-state-icon">
+                            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 text-lg font-medium mb-2">还没有笔记</p>
+                        <p class="text-gray-400 text-sm mb-6">创建你的第一条笔记，开始积累知识</p>
+                        <a href="/notes/new" class="inline-flex items-center gap-2 px-6 py-3 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800 transition-all shadow-lg shadow-apple-dark/20">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            创建笔记
+                        </a>
+                    `;
+                }
+                emptyState.style.display = 'block';
+                // 空状态弹性入场
+                if (typeof anime === 'function') {
+                    anime({
+                        targets: emptyState,
+                        opacity: [0, 1],
+                        translateY: [30, 0],
+                        scale: [0.92, 1],
+                        duration: 600,
+                        easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+                    });
+                } else {
+                    emptyState.style.opacity = '1';
+                }
+                return;
+            }
+
+            // 有笔记时隐藏空状态
+            emptyState.style.display = 'none';
+            listEl.innerHTML = '';
+
+            data.notes.forEach((note, index) => {
+                const dateStr = formatRelativeTime(note.updated_at);
+                const preview = stripMarkdown(note.content_preview || '');
+                const card = document.createElement('div');
+                card.className = 'note-card block p-5 bg-white border border-gray-200 rounded-2xl hover:border-gray-300 relative group';
+                card.style.opacity = '0';
+                card.setAttribute('data-note-id', note.id);
+
+                const categoryLabels = {
+                    'env': '环境配置', 'project': '项目笔记',
+                    'learn': '学习笔记', 'issue': '踩坑记录', 'other': '笔记'
+                };
+                const catLabel = categoryLabels[note.category] || '笔记';
+
+                const tagsHtml = (note.tags && note.tags.length > 0)
+                    ? note.tags.map(t => '<a href="/notes?tag=' + encodeURIComponent(t) + '" class="kv-tag-link">#' + escapeHtml(t) + '</a>').join('')
+                    : '';
+
+                const titleHtml = data.query ? highlightText(note.title, data.query) : escapeHtml(note.title);
+                const previewHtml = data.query ? highlightText(preview, data.query) : escapeHtml(preview);
+
+                card.innerHTML = `
+                    <a href="/notes/${note.id}${data.query ? '?from=search&q=' + encodeURIComponent(data.query) : (data.tag ? '?from=tag&tag=' + encodeURIComponent(data.tag) : '')}" class="block">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-3 flex-1 min-w-0">
+                                <input type="checkbox" class="note-checkbox hidden w-4 h-4 rounded border-gray-300 text-apple-dark flex-shrink-0 cursor-pointer accent-apple-dark" data-id="${note.id}">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        ${note.is_star ? '<span class="text-yellow-400 flex-shrink-0">★</span>' : ''}
+                                        <h3 class="text-lg font-semibold text-apple-dark truncate">${titleHtml}</h3>
+                                        <span class="px-2 py-0.5 text-[10px] font-medium text-gray-400 bg-gray-100 rounded-full flex-shrink-0">${catLabel}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-400 line-clamp-2">${previewHtml}</p>
+                                    ${tagsHtml ? '<div class="flex flex-wrap gap-1.5 mt-2">' + tagsHtml + '</div>' : ''}
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-300 flex-shrink-0 mt-1 whitespace-nowrap">${dateStr}</span>
+                        </div>
+                    </a>
+                    <div class="flex justify-end mt-3 pt-3 border-t border-gray-100 gap-3">
+                        <button onclick="toggleStar('${note.id}', this)" class="text-xs ${note.is_star ? 'text-yellow-400 hover:text-yellow-500' : 'text-gray-400 hover:text-yellow-400'} transition-colors flex items-center gap-1 px-2 py-1 rounded-lg ${note.is_star ? 'hover:bg-yellow-50' : 'hover:bg-gray-50'}">
+                            <svg class="w-3.5 h-3.5" fill="${note.is_star ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                            ${note.is_star ? '已收藏' : '收藏'}
+                        </button>
+                        <button onclick="deleteNote('${note.id}', this)" class="text-xs text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-50">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            删除
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(card);
+
+                // anime.js hover 弹性提升
+                if (typeof anime === 'function') {
+                    card.addEventListener('mouseenter', function() {
+                        anime({
+                            targets: this,
+                            translateY: -5,
+                            scale: 1.008,
+                            boxShadow: '0 12px 32px rgba(0,0,0,0.08)',
+                            duration: 280,
+                            easing: 'easeOutQuad'
+                        });
+                    });
+                    card.addEventListener('mouseleave', function() {
+                        anime({
+                            targets: this,
+                            translateY: 0,
+                            scale: 1,
+                            boxShadow: '0 0 0 rgba(0,0,0,0)',
+                            duration: 280,
+                            easing: 'easeOutQuad'
+                        });
+                    });
+                }
+            });
+
+            // anime.js stagger 交错入场
+            if (typeof anime === 'function') {
+                anime({
+                    targets: listEl.querySelectorAll('.note-card'),
+                    opacity: [0, 1],
+                    translateY: [45, 0],
+                    scale: [0.94, 1],
+                    delay: anime.stagger(75, { from: 'first' }),
+                    duration: 650,
+                    easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+                });
+            } else {
+                // fallback: 直接显示
+                listEl.querySelectorAll('.note-card').forEach(function(c) { c.style.opacity = '1'; });
+            }
+        } catch (e) {
+            console.error('加载笔记失败', e);
+        }
+    }
+
+    function clearSearch() {
+        window.location.href = '/notes';
+    }
+
+    async function toggleStar(noteId, btn) {
+        try {
+            const res = await fetch('/api/notes/' + noteId + '/star', { method: 'POST' });
+            if (res.ok) {
+                const data = await res.json();
+                const isStar = data.is_star === 1;
+                // 更新按钮样式
+                if (isStar) {
+                    btn.className = 'text-xs text-yellow-400 hover:text-yellow-500 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-yellow-50';
+                    btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg> 已收藏';
+                } else {
+                    btn.className = 'text-xs text-gray-400 hover:text-yellow-400 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-gray-50';
+                    btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg> 收藏';
+                }
+                // 更新标题旁的星标
+                const card = btn.closest('.note-card');
+                const titleRow = card.querySelector('.flex.items-center.gap-2.mb-1');
+                const existingStar = titleRow.querySelector('.text-yellow-400');
+                if (isStar) {
+                    if (!existingStar) {
+                        const star = document.createElement('span');
+                        star.className = 'text-yellow-400 flex-shrink-0';
+                        star.textContent = '★';
+                        titleRow.insertBefore(star, titleRow.firstChild);
+                    }
+                } else {
+                    if (existingStar) existingStar.remove();
+                }
+            }
+        } catch(e) { console.error('收藏失败', e); }
+    }
+
+    async function deleteNote(noteId, btn) {
+        if (!confirm('确定要删除这条笔记吗？')) return;
+        try {
+            const res = await fetch('/api/notes/' + noteId, { method: 'DELETE' });
+            if (res.ok) {
+                const card = btn.closest('.note-card');
+                if (typeof anime === 'function') {
+                    anime({
+                        targets: card,
+                        opacity: [1, 0],
+                        translateX: [0, 60],
+                        height: [card.offsetHeight, 0],
+                        marginBottom: [16, 0],
+                        paddingTop: [20, 0],
+                        paddingBottom: [20, 0],
+                        duration: 400,
+                        easing: 'easeInOutQuad',
+                        complete: function() { card.remove(); }
+                    });
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateX(20px)';
+                    setTimeout(function() { card.remove(); }, 300);
+                }
+            } else {
+                alert('删除失败');
+            }
+        } catch (e) {
+            alert('删除失败');
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // 列表页搜索框
+    (function() {
+        const HISTORY_KEY = 'kv-search-history';
+        const MAX_HISTORY = 8;
+        var listSearchInput = document.getElementById('listSearchInput');
+        var listSearchDropdown = document.getElementById('listSearchDropdown');
+        var listSearchWrapper = document.getElementById('listSearchWrapper');
+        if (!listSearchInput) return;
+
+        var currentUrlParams = new URLSearchParams(window.location.search);
+        var hasActiveSearch = !!currentUrlParams.get('q');
+
+        function getSearchHistory() {
+            try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch(e) { return []; }
+        }
+
+        function saveSearchHistory(query) {
+            if (!query || !query.trim()) return;
+            let history = getSearchHistory();
+            var q = query.trim();
+            history = history.filter(function(h) { return h !== q; });
+            history.unshift(q);
+            if (history.length > MAX_HISTORY) history = history.slice(0, MAX_HISTORY);
+            try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch(e) {}
+        }
+
+        function renderListSearchHistory() {
+            var history = getSearchHistory();
+            var historySection = document.getElementById('listSearchHistory');
+            var listEl = document.getElementById('listSearchHistoryList');
+            if (!historySection || !listEl) return;
+
+            if (history.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+
+            historySection.classList.remove('hidden');
+            listEl.innerHTML = history.map(function(item, index) {
+                return '<div class="flex items-center justify-between px-4 py-2.5 hover:bg-gray-50 cursor-pointer group transition-colors" data-list-history-index="' + index + '">' +
+                    '<div class="flex items-center gap-3 min-w-0">' +
+                        '<svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+                        '<span class="text-sm text-gray-600 truncate">' + escapeHtml(item) + '</span>' +
+                    '</div>' +
+                    '<button class="delete-list-history-btn text-gray-300 hover:text-red-400 p-1 rounded transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0" title="删除">' +
+                        '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>' +
+                    '</button>' +
+                '</div>';
+            }).join('');
+
+            listEl.querySelectorAll('[data-list-history-index]').forEach(function(row) {
+                row.addEventListener('mousedown', function(e) {
+                    if (e.target.closest('.delete-list-history-btn')) return;
+                    var idx = parseInt(this.getAttribute('data-list-history-index'));
+                    var history = getSearchHistory();
+                    if (idx >= 0 && idx < history.length) {
+                        var q = history[idx];
+                        listSearchInput.value = q;
+                        saveSearchHistory(q);
+                        window.location.href = '/notes?q=' + encodeURIComponent(q);
+                    }
+                });
+            });
+
+            listEl.querySelectorAll('.delete-list-history-btn').forEach(function(btn) {
+                btn.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var row = this.closest('[data-list-history-index]');
+                    var idx = parseInt(row.getAttribute('data-list-history-index'));
+                    var history = getSearchHistory();
+                    history.splice(idx, 1);
+                    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch(e) {}
+                    renderListSearchHistory();
+                    if (history.length === 0) {
+                        historySection.classList.add('hidden');
+                    }
+                    updateListDropdownVisibility();
+                });
+            });
+        }
+
+        function updateListDropdownVisibility() {
+            var history = getSearchHistory();
+            var hasHistory = history.length > 0;
+            var quickActions = document.getElementById('listQuickActions');
+            if (!listSearchDropdown) return;
+
+            if (hasHistory || hasActiveSearch) {
+                listSearchDropdown.classList.remove('hidden');
+                if (quickActions) {
+                    quickActions.classList.remove('hidden');
+                    var clearBtn = document.getElementById('listClearSearch');
+                    if (clearBtn) {
+                        clearBtn.style.display = hasActiveSearch ? 'flex' : 'none';
+                    }
+                }
+            } else {
+                listSearchDropdown.classList.add('hidden');
+            }
+        }
+
+        function showListDropdown() {
+            if (!listSearchDropdown) return;
+            renderListSearchHistory();
+            updateListDropdownVisibility();
+            if (typeof anime === 'function') {
+                anime({
+                    targets: listSearchDropdown,
+                    opacity: [0, 1],
+                    translateY: [-6, 0],
+                    scale: [0.98, 1],
+                    duration: 200,
+                    easing: 'easeOutQuad'
+                });
+            }
+        }
+
+        function hideListDropdown() {
+            if (!listSearchDropdown) return;
+            if (typeof anime === 'function') {
+                anime({
+                    targets: listSearchDropdown,
+                    opacity: [1, 0],
+                    translateY: [0, -4],
+                    duration: 150,
+                    easing: 'easeInQuad',
+                    complete: function() { listSearchDropdown.classList.add('hidden'); }
+                });
+            } else {
+                listSearchDropdown.classList.add('hidden');
+            }
+        }
+
+        listSearchInput.addEventListener('focus', function() {
+            if (listSearchWrapper) {
+                var box = listSearchWrapper.querySelector('div');
+                if (box) box.classList.add('ring-2', 'ring-apple-dark/10', 'border-gray-300');
+            }
+            showListDropdown();
+        });
+
+        listSearchInput.addEventListener('blur', function() {
+            if (listSearchWrapper) {
+                var box = listSearchWrapper.querySelector('div');
+                if (box) box.classList.remove('ring-2', 'ring-apple-dark/10', 'border-gray-300');
+            }
+            setTimeout(hideListDropdown, 180);
+        });
+
+        listSearchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                var q = this.value.trim();
+                if (q) {
+                    saveSearchHistory(q);
+                    window.location.href = '/notes?q=' + encodeURIComponent(q);
+                }
+            }
+        });
+
+        var clearBtn = document.getElementById('listClearSearch');
+        if (clearBtn) {
+            clearBtn.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof KVAnimate !== 'undefined') KVAnimate.springPress(this);
+                window.location.href = '/notes';
+            });
+        }
+
+        var currentQuery = currentUrlParams.get('q');
+        if (currentQuery) {
+            listSearchInput.value = currentQuery;
+        }
+    })();
+
+    // 读取URL搜索参数
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchQuery = urlParams.get('q');
+    const tagFilter = urlParams.get('tag');
+    const starFilter = urlParams.get('star');
+    if (starFilter) {
+        document.getElementById('pageTitle').textContent = '我的收藏';
+        document.getElementById('starFilterBtn').classList.add('text-yellow-500', 'bg-yellow-50');
+        loadNotes(null, null, true);
+    } else if (tagFilter) {
+        document.getElementById('pageTitle').textContent = '标签：' + tagFilter;
+        document.getElementById('searchHint').textContent = '包含标签 #' + tagFilter + ' 的笔记';
+        loadNotes(searchQuery, tagFilter);
+    } else if (searchQuery) {
+        document.getElementById('pageTitle').textContent = '搜索结果';
+        document.getElementById('searchHint').textContent = '「' + searchQuery + '」的搜索结果';
+        loadNotes(searchQuery, null);
+    } else {
+        loadNotes(null, null);
+    }
+
+    // ========== 批量选择功能 ==========
+    (function() {
+        var isBatchMode = false;
+        var selectedIds = new Set();
+
+        var batchSelectBtn = document.getElementById('batchSelectBtn');
+        var batchActionBar = document.getElementById('batchActionBar');
+        var batchCount = document.getElementById('batchCount');
+        var batchDeleteBtn = document.getElementById('batchDeleteBtn');
+        var batchCancelBtn = document.getElementById('batchCancelBtn');
+
+        function enterBatchMode() {
+            isBatchMode = true;
+            selectedIds.clear();
+            if (batchSelectBtn) batchSelectBtn.classList.add('hidden');
+            if (batchActionBar) batchActionBar.classList.remove('hidden');
+            document.querySelectorAll('.note-checkbox').forEach(function(cb) { cb.classList.remove('hidden'); });
+            updateBatchCount();
+        }
+
+        function exitBatchMode() {
+            isBatchMode = false;
+            selectedIds.clear();
+            if (batchSelectBtn) batchSelectBtn.classList.remove('hidden');
+            if (batchActionBar) batchActionBar.classList.add('hidden');
+            document.querySelectorAll('.note-checkbox').forEach(function(cb) {
+                cb.checked = false;
+                cb.classList.add('hidden');
+            });
+        }
+
+        function updateBatchCount() {
+            if (batchCount) {
+                batchCount.textContent = '已选择 ' + selectedIds.size + ' 项';
+            }
+        }
+
+        function updateCardStyle(noteId, selected) {
+            var card = document.querySelector('[data-note-id="' + noteId + '"]');
+            if (!card) return;
+            if (selected) {
+                card.style.backgroundColor = 'rgba(0,122,255,0.04)';
+                card.style.borderColor = 'rgba(0,122,255,0.3)';
+            } else {
+                card.style.backgroundColor = '';
+                card.style.borderColor = '';
+            }
+        }
+
+        if (batchSelectBtn) {
+            batchSelectBtn.addEventListener('click', function() {
+                enterBatchMode();
+            });
+        }
+
+        if (batchCancelBtn) {
+            batchCancelBtn.addEventListener('click', function() {
+                exitBatchMode();
+            });
+        }
+
+        // 代理事件：复选框和卡片点击
+        var notesList = document.getElementById('notesList');
+        if (notesList) {
+            notesList.addEventListener('change', function(e) {
+                if (e.target.classList.contains('note-checkbox')) {
+                    var id = e.target.getAttribute('data-id');
+                    if (e.target.checked) {
+                        selectedIds.add(id);
+                        updateCardStyle(id, true);
+                    } else {
+                        selectedIds.delete(id);
+                        updateCardStyle(id, false);
+                    }
+                    updateBatchCount();
+                }
+            });
+
+            // 卡片点击（选择模式）
+            notesList.addEventListener('click', function(e) {
+                if (!isBatchMode) return;
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.closest('a') || e.target.closest('button')) return;
+                var card = e.target.closest('[data-note-id]');
+                if (!card) return;
+                var id = card.getAttribute('data-note-id');
+                var checkbox = card.querySelector('.note-checkbox');
+                if (!checkbox) return;
+                checkbox.checked = !checkbox.checked;
+                if (checkbox.checked) {
+                    selectedIds.add(id);
+                    updateCardStyle(id, true);
+                } else {
+                    selectedIds.delete(id);
+                    updateCardStyle(id, false);
+                }
+                updateBatchCount();
+            });
+        }
+
+        // 批量删除
+        if (batchDeleteBtn) {
+            batchDeleteBtn.addEventListener('click', function() {
+                if (selectedIds.size === 0) {
+                    if (typeof showToast === 'function') showToast('请先选择要删除的笔记', 'warning');
+                    return;
+                }
+                if (!confirm('确定要删除选中的 ' + selectedIds.size + ' 条笔记吗？此操作不可恢复！')) return;
+                var ids = Array.from(selectedIds);
+                var deleted = 0;
+                var total = ids.length;
+
+                ids.forEach(function(noteId) {
+                    fetch('/api/notes/' + noteId, { method: 'DELETE' }).then(function(res) {
+                        if (res.ok) {
+                            var card = document.querySelector('[data-note-id="' + noteId + '"]');
+                            if (card) {
+                                if (typeof anime === 'function') {
+                                    anime({
+                                        targets: card,
+                                        opacity: [1, 0],
+                                        translateX: [0, 60],
+                                        height: [card.offsetHeight, 0],
+                                        marginBottom: [16, 0],
+                                        paddingTop: [20, 0],
+                                        paddingBottom: [20, 0],
+                                        duration: 350,
+                                        easing: 'easeInOutQuad',
+                                        complete: function() { card.remove(); }
+                                    });
+                                } else {
+                                    card.remove();
+                                }
+                            }
+                        }
+                        deleted++;
+                        if (deleted === total) {
+                            exitBatchMode();
+                            if (typeof showToast === 'function') showToast('已删除 ' + total + ' 条笔记', 'success');
+                            // 如果笔记列表为空，显示空状态
+                            setTimeout(function() {
+                                var remaining = document.querySelectorAll('.note-card');
+                                if (remaining.length === 0) {
+                                    var emptyState = document.getElementById('emptyState');
+                                    if (emptyState) {
+                                        emptyState.style.display = 'block';
+                                        emptyState.style.opacity = '0';
+                                        if (typeof anime === 'function') {
+                                            anime({
+                                                targets: emptyState,
+                                                opacity: [0, 1],
+                                                translateY: [30, 0],
+                                                scale: [0.92, 1],
+                                                duration: 600,
+                                                easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+                                            });
+                                        } else {
+                                            emptyState.style.opacity = '1';
+                                        }
+                                    }
+                                }
+                            }, 400);
+                        }
+                    }).catch(function() {
+                        deleted++;
+                    });
+                });
+            });
+        }
+    })();
+
+    // ========== 文件夹管理 ==========
+    (function() {
+        loadFolders();
+    })();
+
+    async function loadFolders() {
+        try {
+            const res = await fetch('/api/folders');
+            if (res.ok) {
+                const data = await res.json();
+                renderFolders(data.folders || []);
+            }
+        } catch(e) { console.error('加载文件夹失败', e); }
+    }
+
+    function renderFolders(folders) {
+        const container = document.getElementById('folderList');
+        const currentFolder = new URLSearchParams(window.location.search).get('folder');
+        let html = '<a href="/notes" class="folder-nav-item flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"><span>📚</span><span>全部笔记</span></a>';
+        folders.forEach(f => {
+            const isActive = currentFolder === f.name;
+            html += '<div class="flex items-center gap-1 group">' +
+                '<a href="/notes?folder=' + encodeURIComponent(f.name) + '" class="flex-1 flex items-center gap-2 px-3 py-2 text-sm rounded-xl transition-colors ' + (isActive ? 'bg-apple-dark text-white' : 'text-gray-600 hover:bg-gray-100') + '">' +
+                '<span>' + escapeHtml(f.icon || '📁') + '</span><span class="truncate">' + escapeHtml(f.name) + '</span></a>' +
+                '<button onclick="deleteFolder(' + f.id + ', event)" class="w-6 h-6 flex items-center justify-center text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg hover:bg-gray-100"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>';
+        });
+        container.innerHTML = html;
+    }
+
+    function showCreateFolderModal() {
+        document.getElementById('createFolderModal').classList.remove('hidden');
+        document.getElementById('newFolderName').focus();
+    }
+
+    function hideCreateFolderModal() {
+        document.getElementById('createFolderModal').classList.add('hidden');
+        document.getElementById('newFolderName').value = '';
+    }
+
+    async function createFolder() {
+        const name = document.getElementById('newFolderName').value.trim();
+        if (!name) { alert('请输入文件夹名称'); return; }
+        try {
+            const res = await fetch('/api/folders', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: name})
+            });
+            if (res.ok) {
+                hideCreateFolderModal();
+                loadFolders();
+            } else {
+                const data = await res.json();
+                alert(data.detail || '创建失败');
+            }
+        } catch(e) { alert('创建失败'); }
+    }
+
+    async function deleteFolder(id, e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!confirm('确定要删除这个文件夹吗？')) return;
+        try {
+            const res = await fetch('/api/folders/' + id, {method: 'DELETE'});
+            if (res.ok) {
+                loadFolders();
+                if (window.location.search.includes('folder=')) {
+                    window.location.href = '/notes';
+                }
+            }
+        } catch(e) { alert('删除失败'); }
+    }
+</script>
+{% endblock %}

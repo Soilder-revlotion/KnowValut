@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}KnowVault - 你的个人知识库{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col items-center justify-center px-6 -mt-16" id="homeContainer">
+    <!-- 中央搜索区 -->
+    <div class="w-full max-w-2xl text-center">
+        <!-- 欢迎文案 -->
+        <h1 class="text-4xl md:text-5xl font-semibold text-apple-dark tracking-tight mb-4" id="homeTitle">
+            有什么可以帮忙的？
+        </h1>
+        <p class="text-gray-500 text-lg mb-10 font-light" id="homeSubtitle">
+            搜索你的知识库，找到需要的信息
+        </p>
+
+        <!-- 大搜索框 -->
+        <div class="relative group" id="searchWrapper">
+            <div class="absolute inset-0 bg-apple-dark/5 rounded-3xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div id="searchBox" class="relative flex items-center bg-white border border-gray-200/80 rounded-3xl shadow-sm hover:shadow-lg hover:border-gray-300/80 transition-all duration-300 px-6 py-4">
+                <svg class="w-6 h-6 text-gray-400 flex-shrink-0 mr-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="搜索笔记、命令、配置..."
+                    class="w-full bg-transparent text-lg text-apple-dark placeholder-gray-400 outline-none"
+                    autocomplete="off"
+                >
+            </div>
+            <!-- 搜索下拉面板 -->
+            <div id="searchDropdown" class="absolute top-full left-0 right-0 mt-3 bg-white border border-gray-200/80 rounded-2xl shadow-xl overflow-hidden hidden z-50">
+                <!-- 搜索历史 -->
+                <div id="searchHistory" class="hidden">
+                    <div class="px-4 pt-3 pb-1 text-xs font-medium text-gray-400 uppercase tracking-wider">搜索历史</div>
+                    <div id="searchHistoryList"></div>
+                </div>
+                <!-- 快捷入口 -->
+                <div id="quickActions" class="hidden">
+                    <div class="px-4 pt-3 pb-1 text-xs font-medium text-gray-400 uppercase tracking-wider">快捷入口</div>
+                    <div class="grid grid-cols-2 gap-2 p-3">
+                        <button id="qaNew" class="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-left">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            <span>新建笔记</span>
+                        </button>
+                        <button id="qaAll" class="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-left">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                            <span>查看全部</span>
+                        </button>
+                        <button id="qaRecent" class="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-left">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>最近编辑</span>
+                        </button>
+                        <button id="qaRandom" class="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-left">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                            <span>随机笔记</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 查看全部笔记 -->
+        <div class="mt-6" id="homeLink">
+            <a href="/notes" class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-apple-dark transition-colors group">
+                <span>查看全部笔记</span>
+                <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- 底部装饰 -->
+    <div class="absolute bottom-8 text-center" id="homeFooter">
+        <p class="text-xs text-gray-300">KnowVault v0.1.0</p>
+    </div>
+</div>
+
+<script>
+(function() {
+    const titleEl = document.getElementById('homeTitle');
+    const subtitleEl = document.getElementById('homeSubtitle');
+    const searchBox = document.getElementById('searchBox');
+    const homeLink = document.getElementById('homeLink');
+    const homeFooter = document.getElementById('homeFooter');
+    const searchInput = document.getElementById('searchInput');
+
+    // 将标题拆分为字符 span
+    function splitTextToSpans(el) {
+        const text = el.textContent.trim();
+        el.innerHTML = '';
+        text.split('').forEach(function(char) {
+            const span = document.createElement('span');
+            span.style.display = 'inline-block';
+            span.textContent = char === ' ' ? '\u00A0' : char;
+            el.appendChild(span);
+        });
+        return el.querySelectorAll('span');
+    }
+
+    // anime.js 首页入场动画
+    if (typeof anime === 'function') {
+        const titleChars = splitTextToSpans(titleEl);
+
+        // 使用 timeline 编排入场
+        var tl = anime.timeline({
+            easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+        });
+
+        tl.add({
+            targets: titleChars,
+            opacity: [0, 1],
+            translateY: [25, 0],
+            scale: [0.8, 1],
+            delay: anime.stagger(35),
+            duration: 600
+        })
+        .add({
+            targets: subtitleEl,
+            opacity: [0, 1],
+            translateY: [15, 0],
+            duration: 500,
+            easing: 'easeOutQuad'
+        }, '-=250')
+        .add({
+            targets: searchBox,
+            opacity: [0, 1],
+            translateY: [20, 0],
+            scale: [0.96, 1],
+            duration: 550,
+            easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+        }, '-=300')
+        .add({
+            targets: homeLink,
+            opacity: [0, 1],
+            translateY: [10, 0],
+            duration: 400,
+            easing: 'easeOutQuad'
+        }, '-=250')
+        .add({
+            targets: homeFooter,
+            opacity: [0, 1],
+            duration: 400,
+            easing: 'easeOutQuad'
+        }, '-=200');
+    }
+
+    // 搜索框焦点 anime.js 弹性动画 + 下拉显示
+    const searchDropdown = document.getElementById('searchDropdown');
+
+    function showSearchDropdown() {
+        if (!searchDropdown) return;
+        var quickActions = document.getElementById('quickActions');
+        if (quickActions) quickActions.classList.remove('hidden');
+        searchDropdown.classList.remove('hidden');
+        if (typeof anime === 'function') {
+            anime({
+                targets: searchDropdown,
+                opacity: [0, 1],
+                translateY: [-8, 0],
+                scale: [0.98, 1],
+                duration: 200,
+                easing: 'easeOutQuad'
+            });
+            // 快捷入口按钮 stagger 弹性入场
+            var qaBtns = searchDropdown.querySelectorAll('#quickActions button');
+            if (qaBtns.length) {
+                anime({
+                    targets: qaBtns,
+                    opacity: [0, 1],
+                    translateY: [10, 0],
+                    scale: [0.92, 1],
+                    delay: anime.stagger(45, { start: 60 }),
+                    duration: 380,
+                    easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+                });
+            }
+        }
+    }
+
+    function hideSearchDropdown() {
+        if (!searchDropdown) return;
+        if (typeof anime === 'function') {
+            anime({
+                targets: searchDropdown,
+                opacity: [1, 0],
+                translateY: [0, -6],
+                duration: 150,
+                easing: 'easeInQuad',
+                complete: function() { searchDropdown.classList.add('hidden'); }
+            });
+        } else {
+            searchDropdown.classList.add('hidden');
+        }
+    }
+
+    // 搜索历史管理
+    const HISTORY_KEY = 'kv-search-history';
+    const MAX_HISTORY = 8;
+
+    function getSearchHistory() {
+        try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch(e) { return []; }
+    }
+
+    function saveSearchHistory(query) {
+        if (!query || !query.trim()) return;
+        let history = getSearchHistory();
+        var q = query.trim();
+        history = history.filter(function(h) { return h !== q; });
+        history.unshift(q);
+        if (history.length > MAX_HISTORY) history = history.slice(0, MAX_HISTORY);
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch(e) {}
+    }
+
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function renderSearchHistory() {
+        var history = getSearchHistory();
+        var historySection = document.getElementById('searchHistory');
+        var listEl = document.getElementById('searchHistoryList');
+        if (!historySection || !listEl) return;
+
+        if (history.length === 0) {
+            historySection.classList.add('hidden');
+            return;
+        }
+
+        historySection.classList.remove('hidden');
+        listEl.innerHTML = history.map(function(item, index) {
+            return '<div class="flex items-center justify-between px-4 py-2.5 hover:bg-gray-50 cursor-pointer group transition-colors" data-history-index="' + index + '">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                    '<svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+                    '<span class="text-sm text-gray-600 truncate">' + escapeHtml(item) + '</span>' +
+                '</div>' +
+                '<button class="delete-history-btn text-gray-300 hover:text-red-400 p-1 rounded transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0" title="删除">' +
+                    '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>' +
+                '</button>' +
+            '</div>';
+        }).join('');
+
+        // 点击历史条目跳转
+        listEl.querySelectorAll('[data-history-index]').forEach(function(row) {
+            row.addEventListener('mousedown', function(e) {
+                if (e.target.closest('.delete-history-btn')) return;
+                var idx = parseInt(this.getAttribute('data-history-index'));
+                var history = getSearchHistory();
+                if (idx >= 0 && idx < history.length) {
+                    window.location.href = '/notes?q=' + encodeURIComponent(history[idx]);
+                }
+            });
+        });
+
+        // 删除按钮
+        listEl.querySelectorAll('.delete-history-btn').forEach(function(btn) {
+            btn.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var row = this.closest('[data-history-index]');
+                var idx = parseInt(row.getAttribute('data-history-index'));
+                var history = getSearchHistory();
+                history.splice(idx, 1);
+                try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch(e) {}
+                renderSearchHistory();
+                if (history.length === 0) {
+                    historySection.classList.add('hidden');
+                }
+            });
+        });
+    }
+
+    if (typeof anime === 'function') {
+        searchInput.addEventListener('focus', function() {
+            anime({
+                targets: searchBox,
+                scale: 1.02,
+                boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
+                borderColor: '#d1d5db',
+                duration: 250,
+                easing: 'easeOutQuad'
+            });
+            renderSearchHistory();
+            showSearchDropdown();
+        });
+        searchInput.addEventListener('blur', function() {
+            anime({
+                targets: searchBox,
+                scale: 1,
+                boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                borderColor: 'rgba(229,231,235,0.8)',
+                duration: 250,
+                easing: 'easeOutQuad'
+            });
+            setTimeout(hideSearchDropdown, 180);
+        });
+    } else {
+        // fallback: CSS 焦点效果
+        searchInput.addEventListener('focus', function() {
+            this.parentElement.classList.add('ring-2', 'ring-apple-dark/10', 'border-gray-300');
+            renderSearchHistory();
+            showSearchDropdown();
+        });
+        searchInput.addEventListener('blur', function() {
+            this.parentElement.classList.remove('ring-2', 'ring-apple-dark/10', 'border-gray-300');
+            setTimeout(hideSearchDropdown, 180);
+        });
+    }
+
+    // 回车搜索
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            var q = this.value.trim();
+            if (q) {
+                saveSearchHistory(q);
+                window.location.href = '/notes?q=' + encodeURIComponent(q);
+            }
+        }
+    });
+
+    // 快捷入口按钮
+    function bindQuickAction(id, url, needsRandom) {
+        var btn = document.getElementById(id);
+        if (!btn) return;
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof KVAnimate !== 'undefined') KVAnimate.springPress(this);
+            if (needsRandom) {
+                fetch('/api/notes').then(function(r) { return r.json(); }).then(function(data) {
+                    if (data.notes && data.notes.length > 0) {
+                        var random = data.notes[Math.floor(Math.random() * data.notes.length)];
+                        window.location.href = '/notes/' + random.id;
+                    } else {
+                        if (typeof showToast === 'function') showToast('还没有笔记哦 ~', 'info');
+                    }
+                }).catch(function() {
+                    if (typeof showToast === 'function') showToast('获取笔记失败', 'warning');
+                });
+            } else {
+                window.location.href = url;
+            }
+        });
+        // 阻止 mousedown 触发 input blur
+        btn.addEventListener('mousedown', function(e) { e.preventDefault(); });
+    }
+
+    bindQuickAction('qaNew', '/notes/new', false);
+    bindQuickAction('qaAll', '/notes', false);
+    bindQuickAction('qaRecent', '/notes', false);
+    bindQuickAction('qaRandom', '', true);
+})();
+</script>
+{% endblock %}

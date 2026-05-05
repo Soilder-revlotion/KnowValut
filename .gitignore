@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.env
+venv/
+.venv/
+
+# Data (用户笔记数据不上传)
+data/
+
+# Backups
+backups/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Screenshots & test images
+*.png
+*.jpg
+*.jpeg
+
+# Shortcuts
+*.lnk
+
+# Test files
+test_*.py

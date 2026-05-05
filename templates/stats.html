@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}数据统计 - KnowVault{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-12 animate-fade-in">
+    <!-- 面包屑 -->
+    <div class="mb-8">
+        <nav class="flex items-center gap-1.5 text-xs text-gray-400 mb-4">
+            <a href="/" class="hover:text-apple-dark transition-colors">首页</a>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <a href="/notes" class="hover:text-apple-dark transition-colors">笔记</a>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <span class="text-gray-500">数据统计</span>
+        </nav>
+        <h1 class="text-2xl font-semibold text-apple-dark flex items-center gap-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            数据统计
+        </h1>
+        <p class="text-sm text-gray-400 mt-1">你的知识库全景概览</p>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="statsGrid">
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <span class="text-xs text-gray-500 font-medium">笔记总数</span>
+            </div>
+            <div class="text-3xl font-bold text-apple-dark" id="statTotal">--</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                </div>
+                <span class="text-xs text-gray-500 font-medium">标签数量</span>
+            </div>
+            <div class="text-3xl font-bold text-apple-dark" id="statTags">--</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                </div>
+                <span class="text-xs text-gray-500 font-medium">双向链接</span>
+            </div>
+            <div class="text-3xl font-bold text-apple-dark" id="statLinks">--</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <span class="text-xs text-gray-500 font-medium">本周新增</span>
+            </div>
+            <div class="text-3xl font-bold text-apple-dark" id="statWeek">--</div>
+        </div>
+    </div>
+
+    <!-- 分类分布 -->
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
+        <h2 class="text-base font-semibold text-apple-dark mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            分类分布
+        </h2>
+        <div id="categoryBars" class="space-y-3"></div>
+        <p id="noCategoryMsg" class="text-sm text-gray-400 text-center py-6 hidden">暂无分类数据</p>
+    </div>
+
+    <!-- 数据操作 -->
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
+        <h2 class="text-base font-semibold text-apple-dark mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            数据导出
+        </h2>
+        <div class="flex flex-wrap gap-3">
+            <button onclick="exportData('json')" class="flex items-center gap-2 px-4 py-2.5 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800 shadow-sm hover:shadow-md transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                导出 JSON
+            </button>
+            <button onclick="exportData('markdown')" class="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-600 text-sm font-medium rounded-full border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                导出 Markdown
+            </button>
+        </div>
+    </div>
+
+
+    <!-- 备份管理 -->
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-semibold text-apple-dark flex items-center gap-2">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m-3-3l3-3"/></svg>
+                备份管理
+            </h2>
+            <button onclick="createBackup()" id="backupBtn" class="flex items-center gap-2 px-4 py-2 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800 shadow-sm transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                创建备份
+            </button>
+        </div>
+        <div id="backupList" class="space-y-2"></div>
+    </div>
+
+<script>
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function loadStats() {
+        fetch('/api/stats').then(function(r) { return r.json(); }).then(function(data) {
+            document.getElementById('statTotal').textContent = data.total || 0;
+            document.getElementById('statTags').textContent = data.tagCount || 0;
+            document.getElementById('statLinks').textContent = data.linkCount || 0;
+            document.getElementById('statWeek').textContent = data.weekNew || 0;
+
+            // 分类条形图
+            var categoryBars = document.getElementById('categoryBars');
+            var noCategoryMsg = document.getElementById('noCategoryMsg');
+            if (!categoryBars || !noCategoryMsg) return;
+
+            var categories = data.categories || [];
+            var categoryLabels = {
+                'env': '环境配置', 'project': '项目笔记',
+                'learn': '学习笔记', 'issue': '踩坑记录', 'other': '其他笔记'
+            };
+            var colors = {
+                'env': '#3b82f6', 'project': '#10b981', 'learn': '#8b5cf6', 'issue': '#f59e0b', 'other': '#6b7280'
+            };
+
+            if (categories.length === 0) {
+                categoryBars.classList.add('hidden');
+                noCategoryMsg.classList.remove('hidden');
+            } else {
+                categoryBars.classList.remove('hidden');
+                noCategoryMsg.classList.add('hidden');
+                var maxCount = Math.max.apply(null, categories.map(function(c) { return c.count; }));
+                categoryBars.innerHTML = categories.map(function(cat) {
+                    var label = categoryLabels[cat.name] || cat.name;
+                    var color = colors[cat.name] || '#6b7280';
+                    var pct = maxCount > 0 ? Math.round((cat.count / maxCount) * 100) : 0;
+                    return '<div class=\"flex items-center gap-3\">' +
+                        '<div class=\"text-sm text-gray-600 w-20 flex-shrink-0\">' + escapeHtml(label) + '</div>' +
+                        '<div class=\"flex-1 bg-gray-100 rounded-full h-6 overflow-hidden\">' +
+                            '<div class=\"h-full rounded-full flex items-center justify-end pr-2 text-xs text-white font-medium transition-all duration-700\" ' +
+                                'style=\"width:' + pct + '%; background:' + color + ';\">' + cat.count + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+
+                if (typeof anime === 'function') {
+                    anime({
+                        targets: '#categoryBars .bg-gray-100 > div',
+                        width: function(el) {
+                            return el.style.width;
+                        },
+                        delay: anime.stagger(100),
+                        duration: 600,
+                        easing: 'easeOutQuad'
+                    });
+                }
+            }
+
+            // 卡片 stagger 入场
+            if (typeof anime === 'function') {
+                anime({
+                    targets: '#statsGrid > div',
+                    opacity: [0, 1],
+                    translateY: [20, 0],
+                    scale: [0.95, 1],
+                    delay: anime.stagger(80, { start: 50 }),
+                    duration: 500,
+                    easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+                });
+            }
+        }).catch(function() {
+            document.getElementById('statTotal').textContent = '?';
+            document.getElementById('statTags').textContent = '?';
+            document.getElementById('statLinks').textContent = '?';
+            document.getElementById('statWeek').textContent = '?';
+        });
+    }
+
+    function exportData(fmt) {
+        var btn = event.currentTarget;
+        var originalText = btn.textContent;
+        btn.textContent = '导出中...';
+        btn.disabled = true;
+
+        fetch('/api/export?fmt=' + fmt).then(function(r) { return r.json(); }).then(function(data) {
+            var blob, filename;
+            if (fmt === 'json') {
+                blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                filename = 'knowvault-export-' + new Date().toISOString().split('T')[0] + '.json';
+            } else {
+                var mdContent = data.notes.map(function(n) {
+                    return '---\\ntitle: ' + n.title + '\\ncategory: ' + n.category + '\\n---\n\n' + n.content;
+                }).join('\\n\\n---\\n\\n');
+                blob = new Blob([mdContent], { type: 'text/markdown' });
+                filename = 'knowvault-export-' + new Date().toISOString().split('T')[0] + '.md';
+            }
+
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            btn.textContent = '导出成功';
+            if (typeof showToast === 'function') showToast('已下载 ' + filename, 'success');
+            setTimeout(function() {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }, 2000);
+        }).catch(function() {
+            btn.textContent = '导出失败';
+            if (typeof showToast === 'function') showToast('导出失败，请重试', 'warning');
+            setTimeout(function() {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }, 2000);
+        });
+    }
+
+    // ========== 备份管理 ==========
+    function loadBackups() {
+        fetch('/api/backup/list').then(function(r) { return r.json(); }).then(function(data) {
+            var list = document.getElementById('backupList');
+            if (!data.backups || data.backups.length === 0) {
+                list.innerHTML = '<p class="text-sm text-gray-400 text-center py-4">暂无备份记录</p>';
+                return;
+            }
+            list.innerHTML = data.backups.map(function(b) {
+                var date = new Date(b.created_at).toLocaleString('zh-CN');
+                return '<div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl"><div><div class="text-sm font-medium text-apple-dark">' + b.name + '</div><div class="text-xs text-gray-400 mt-0.5">' + date + '</div></div><div class="flex items-center gap-2"><a href="/api/backup/download/' + encodeURIComponent(b.name) + '" class="px-3 py-1.5 text-xs text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">下载</a><button onclick="restoreBackup(\'' + b.name + '\')" class="px-3 py-1.5 text-xs text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">恢复</button><button onclick="deleteBackup(\'' + b.name + '\')" class="px-3 py-1.5 text-xs text-red-500 hover:bg-red-50 rounded-lg transition-colors">删除</button></div></div>';
+            }).join('');
+        });
+    }
+
+    function createBackup() {
+        var btn = document.getElementById('backupBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>创建中...';
+        fetch('/api/backup', { method: 'GET' }).then(function(r) { return r.json(); }).then(function(data) {
+            btn.disabled = false;
+            btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>创建备份';
+            if (data.message) {
+                if (typeof showToast === 'function') showToast(data.message, 'success');
+                loadBackups();
+            }
+        }).catch(function() {
+            btn.disabled = false;
+            btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>创建备份';
+            if (typeof showToast === 'function') showToast('备份失败', 'warning');
+        });
+    }
+
+    function restoreBackup(name) {
+        if (!confirm('确定要恢复备份 "' + name + '" 吗？当前数据将被覆盖。')) return;
+        fetch('/api/backup/restore/' + encodeURIComponent(name), { method: 'POST' }).then(function(r) { return r.json(); }).then(function(data) {
+            if (typeof showToast === 'function') showToast(data.message || '恢复成功', 'success');
+            setTimeout(function() { window.location.reload(); }, 1500);
+        }).catch(function() {
+            if (typeof showToast === 'function') showToast('恢复失败', 'warning');
+        });
+    }
+
+    function deleteBackup(name) {
+        if (!confirm('确定要删除备份 "' + name + '" 吗？')) return;
+        fetch('/api/backup/' + encodeURIComponent(name), { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function() {
+            loadBackups();
+        });
+    }
+
+
+    loadStats();
+    loadBackups();
+</script>
+{% endblock %}

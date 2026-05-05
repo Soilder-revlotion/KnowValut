@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{ theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KnowVault{% endblock %}</title>
+    <script>
+    // 主题强制同步：优先使用 localStorage，确保与服务端 cookie 一致
+    (function() {
+        try {
+            var stored = localStorage.getItem('kv-theme');
+            if (stored === 'dark' || stored === 'light') {
+                document.documentElement.setAttribute('data-theme', stored);
+            } else if ('{{ theme }}' === 'dark' || '{{ theme }}' === 'light') {
+                localStorage.setItem('kv-theme', '{{ theme }}');
+            }
+        } catch(e) {}
+    })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        apple: {
+                            blue: '#007AFF',
+                            gray: '#F5F5F7',
+                            dark: '#1D1D1F',
+                            light: '#FBFBFD'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                        mono: ['SF Mono', 'JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-apple-light text-apple-dark font-sans antialiased min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200/60">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="/" id="navLogo" class="flex items-center gap-2.5 group" style="perspective: 600px;">
+                <div id="navLogoIcon" class="w-8 h-8 bg-apple-dark rounded-lg flex items-center justify-center transition-transform">
+                    <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <span id="navLogoText" class="text-lg font-semibold tracking-tight text-apple-dark">KnowVault</span>
+            </a>
+
+            <!-- 右侧操作区 -->
+            <div class="flex items-center gap-1">
+                <!-- 快捷入口 -->
+                <a href="/notes" id="navNotes" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors" title="笔记列表">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </a>
+                <a href="/stats" id="navStats" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors" title="数据统计">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </a>
+                <a href="/tags" id="navTags" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors" title="标签管理">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                </a>
+                <!-- 主题切换 -->
+                <button id="themeToggle" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors" title="切换主题">
+                    <svg id="themeIconSun" class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="themeIconMoon" class="w-5 h-5 text-gray-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+                <!-- 新建笔记按钮 -->
+                <a href="/notes/new" id="navNewBtn" class="btn-primary flex items-center gap-1.5 px-4 py-2 bg-apple-dark text-white text-sm font-medium rounded-full hover:bg-gray-800 shadow-sm hover:shadow-md relative overflow-hidden">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>新建</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 快捷键提示栏 -->
+    <div id="shortcutsHint" class="fixed bottom-0 left-0 right-0 z-40 px-6 py-2 bg-white/80 backdrop-blur-md border-t border-gray-200/60">
+        <div class="max-w-6xl mx-auto flex items-center justify-center gap-6 text-xs text-gray-400">
+            <span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-gray-500">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-gray-500">S</kbd> 保存</span>
+            <span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-gray-500">Tab</kbd> 插入空格</span>
+            <span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-gray-500">[[</kbd> 插入链接</span>
+            <span class="hidden md:inline">拖拽图片上传</span>
+        </div>
+    </div>
+
+    <script>
+    // ========== KnowVault 动画系统 (anime.js 驱动) ==========
+    window.KVAnimate = {
+        // 物理弹簧按压反馈
+        springPress: function(el, opts) {
+            if (!el || typeof anime !== 'function') return;
+            anime({
+                targets: el,
+                scale: [1, 0.88, 1.08, 0.97, 1],
+                duration: 550,
+                easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+            });
+        },
+
+        // 涟漪扩散效果
+        ripple: function(el, opts) {
+            opts = opts || {};
+            const color = opts.color || 'rgba(255,255,255,0.35)';
+            const rect = el.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            ripple.style.cssText = 'position:absolute;border-radius:50%;transform:scale(0);pointer-events:none;background:' + color + ';';
+            const size = Math.max(rect.width, rect.height) * 2.5;
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = ((opts.x || rect.width / 2) - size / 2) + 'px';
+            ripple.style.top = ((opts.y || rect.height / 2) - size / 2) + 'px';
+            el.style.position = 'relative';
+            el.style.overflow = 'hidden';
+            el.appendChild(ripple);
+            anime({
+                targets: ripple,
+                scale: [0, 1.5],
+                opacity: [1, 0],
+                duration: opts.duration || 650,
+                easing: 'easeOutExpo',
+                complete: function() { ripple.remove(); }
+            });
+        },
+
+        // 弹性翻转
+        elasticFlip: function(el, opts) {
+            if (!el || typeof anime !== 'function') return;
+            anime({
+                targets: el,
+                rotateY: [0, 180, 360],
+                duration: opts && opts.duration || 600,
+                easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+            });
+        },
+
+        // 页面抖动
+        shakePage: function() {
+            if (typeof anime !== 'function') return;
+            anime({
+                targets: document.body,
+                translateX: [0, -8, 8, -5, 5, -3, 3, 0],
+                rotate: [0, -0.5, 0.5, -0.3, 0.3, -0.15, 0.15, 0],
+                duration: 450,
+                easing: 'easeInOutSine'
+            });
+        },
+
+        // 交错入场
+        staggerIn: function(els, opts) {
+            if (!els || !els.length || typeof anime !== 'function') return;
+            opts = opts || {};
+            anime({
+                targets: els,
+                opacity: [0, 1],
+                translateY: [opts.fromY || 30, 0],
+                scale: [opts.fromScale || 0.96, 1],
+                delay: anime.stagger(opts.stagger || 70, { from: opts.from || 'first' }),
+                duration: opts.duration || 600,
+                easing: opts.easing || 'cubicBezier(0.34, 1.56, 0.64, 1)'
+            });
+        },
+
+        // 弹性弹出
+        popIn: function(el, opts) {
+            if (!el || typeof anime !== 'function') return;
+            opts = opts || {};
+            anime({
+                targets: el,
+                opacity: [0, 1],
+                scale: [0.7, 1.05, 1],
+                translateY: [opts.fromY || 20, 0],
+                duration: opts.duration || 500,
+                easing: 'cubicBezier(0.34, 1.56, 0.64, 1)'
+            });
+        }
+    };
+    </script>
+
+    <script>
+    // 主题切换逻辑
+    (function() {
+        const themeToggle = document.getElementById('themeToggle');
+        const iconSun = document.getElementById('themeIconSun');
+        const iconMoon = document.getElementById('themeIconMoon');
+        if (!themeToggle) return;
+
+        function updateThemeIcons() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                iconSun.classList.add('hidden');
+                iconMoon.classList.remove('hidden');
+            } else {
+                iconSun.classList.remove('hidden');
+                iconMoon.classList.add('hidden');
+            }
+        }
+        updateThemeIcons();
+
+        themeToggle.addEventListener('click', function() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme') || 'light';
+            var next = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            try { localStorage.setItem('kv-theme', next); } catch(e) {}
+            document.cookie = 'kv-theme=' + next + ';path=/;max-age=31536000';
+            updateThemeIcons();
+            if (typeof KVAnimate !== 'undefined') {
+                KVAnimate.elasticFlip(themeToggle.querySelector('svg:not(.hidden)'));
+            }
+        });
+
+        // DOMContentLoaded 兜底：确保 theme 与 localStorage 同步
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                var stored = localStorage.getItem('kv-theme');
+                var current = document.documentElement.getAttribute('data-theme');
+                if ((stored === 'dark' || stored === 'light') && stored !== current) {
+                    document.documentElement.setAttribute('data-theme', stored);
+                    updateThemeIcons();
+                }
+            } catch(e) {}
+        });
+
+        // 跨标签页同步
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'kv-theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+                document.documentElement.setAttribute('data-theme', e.newValue);
+                updateThemeIcons();
+            }
+        });
+    })();
+    </script>
+
+    <script>
+    (function() {
+        const navLogo = document.getElementById('navLogo');
+        const navNewBtn = document.getElementById('navNewBtn');
+
+        function pageTransition(cx, cy, targetUrl) {
+            // 清理残留 overlay，避免内存泄漏
+            ['successOverlay', 'errorOverlay', 'categoryPicker'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.remove();
+            });
+            const overlay = document.createElement('div');
+            overlay.className = 'kv-page-transition';
+            overlay.style.clipPath = 'circle(0px at ' + cx + 'px ' + cy + 'px)';
+            document.body.appendChild(overlay);
+            overlay.getBoundingClientRect();
+            overlay.style.clipPath = 'circle(150vw at ' + cx + 'px ' + cy + 'px)';
+            setTimeout(function() { window.location.href = targetUrl; }, 520);
+        }
+
+        // 新建按钮
+        function onNewBtnClick(e) {
+            e.preventDefault();
+            if (window.location.pathname === '/notes/new') {
+                KVAnimate.shakePage();
+                if (typeof showToast === 'function') {
+                    showToast('已经在新建笔记页面了 ~ 😊', 'info');
+                }
+                return;
+            }
+            const rect = this.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            // anime.js 弹簧 + 涟漪
+            KVAnimate.springPress(this);
+            KVAnimate.ripple(this, { color: 'rgba(255,255,255,0.3)', x: rect.width / 2, y: rect.height / 2 });
+            // 圆形揭示过渡
+            pageTransition(cx, cy, '/notes/new');
+        }
+        navNewBtn.addEventListener('click', onNewBtnClick);
+        // 移动端 touch 反馈（消除 300ms 延迟）
+        navNewBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            onNewBtnClick.call(this, e);
+        }, { passive: false });
+
+        // Logo / 主页
+        function onLogoClick(e) {
+            e.preventDefault();
+            if (window.location.pathname === '/') {
+                if (typeof showToast === 'function') {
+                    showToast('已经在主页了 ~ 🏠', 'info');
+                }
+                return;
+            }
+            const rect = this.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            // anime.js 弹性翻转
+            KVAnimate.elasticFlip(document.getElementById('navLogoIcon'));
+            KVAnimate.elasticFlip(document.getElementById('navLogoText'), { duration: 650 });
+            // 圆形揭示过渡
+            pageTransition(cx, cy, '/');
+        }
+        navLogo.addEventListener('click', onLogoClick);
+        navLogo.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            onLogoClick.call(this, e);
+        }, { passive: false });
+    })();
+    </script>
+
+    <style>
+    .kv-page-transition {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        z-index: 99;
+        transition: clip-path 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        pointer-events: none;
+    }
+    @keyframes springPress {
+        0%   { transform: scale(1); }
+        30%  { transform: scale(0.88); }
+        55%  { transform: scale(1.12); }
+        75%  { transform: scale(0.97); }
+        100% { transform: scale(1); }
+    }
+    @keyframes logoFlip {
+        0%   { transform: rotateY(0deg); }
+        40%  { transform: rotateY(180deg); }
+        100% { transform: rotateY(360deg); }
+    }
+    @keyframes shakePage {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-6px) rotate(-0.5deg); }
+        40% { transform: translateX(6px) rotate(0.5deg); }
+        60% { transform: translateX(-4px) rotate(-0.3deg); }
+        80% { transform: translateX(4px) rotate(0.3deg); }
+    }
+    /* 强制预留滚动条空间，防止宽度跳动 */
+    html {
+        overflow-y: scroll;
+    }
+    </style>
+
+    <!-- 主内容区 -->
+    <main class="pt-16" id="mainContent">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+    // 页面内容 anime.js 弹性入场（首页由自身 timeline 接管）
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof anime === 'function' && window.location.pathname !== '/') {
+            anime({
+                targets: '#mainContent',
+                opacity: [0, 1],
+                translateY: [18, 0],
+                duration: 450,
+                easing: 'easeOutQuad'
+            });
+        }
+    });
+    </script>
+
+    <script src="/static/js/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
