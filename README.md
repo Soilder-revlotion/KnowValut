@@ -72,7 +72,17 @@ KnowVault/
 │   ├── tags.html
 │   └── templates.html
 └── backups/           # 备份目录
+
 ```
+项目展示
+<img width="1913" height="934" alt="image" src="https://github.com/user-attachments/assets/6fa97b9c-c6af-4b8b-a193-e2827955bfca" />
+
+<img width="1917" height="926" alt="image" src="https://github.com/user-attachments/assets/1a183d01-3dd9-45ec-a0dc-6d7746dabd1b" />
+
+<img width="1920" height="939" alt="image" src="https://github.com/user-attachments/assets/2a38d2a8-7fb3-47ab-991e-0edbbe60867a" />
+
+
+
 
 ## 许可证
 
